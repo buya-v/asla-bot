@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="partner_aslabot" model="res.partner">
+            <field name="name">AslaBot</field>
+            <field name="email">aslabot@autoschool.mn</field>
+            <field name="active">True</field>
+        </record>
+    </data>
+</odoo>

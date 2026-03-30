@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_support_ticket_tree" model="ir.ui.view">
+        <field name="name">asla.support.ticket.tree</field>
+        <field name="model">asla.support.ticket</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="user_id"/>
+                <field name="member_id" optional="show"/>
+                <field name="category"/>
+                <field name="priority" widget="priority"/>
+                <field name="state" widget="badge" decoration-info="state == 'new'" decoration-warning="state == 'in_progress'" decoration-success="state == 'resolved'" decoration-muted="state == 'closed'"/>
+                <field name="create_date"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_support_ticket_form" model="ir.ui.view">
+        <field name="name">asla.support.ticket.form</field>
+        <field name="model">asla.support.ticket</field>
+        <field name="arch" type="xml">
+            <form string="Support Ticket">
+                <header>
+                    <button name="action_in_progress" string="Start" type="object" states="new" class="oe_highlight"/>
+                    <button name="action_resolve" string="Resolve" type="object" states="in_progress" class="oe_highlight"/>
+                    <button name="action_close" string="Close" type="object" states="resolved" class="oe_highlight"/>
+                    <button name="action_reopen" string="Reopen" type="object" states="resolved,closed"/>
+                    <field name="state" widget="statusbar" statusbar_visible="new,in_progress,resolved,closed"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="category"/>
+                            <field name="priority" widget="priority"/>
+                        </group>
+                        <group>
+                            <field name="user_id"/>
+                            <field name="partner_id"/>
+                            <field name="member_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Description">
+                            <field name="description" placeholder="Describe the issue..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_support_ticket_search" model="ir.ui.view">
+        <field name="name">asla.support.ticket.search</field>
+        <field name="model">asla.support.ticket</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="user_id"/>
+                <field name="member_id"/>
+                <filter name="new" string="New" domain="[('state', '=', 'new')]"/>
+                <filter name="in_progress" string="In Progress" domain="[('state', '=', 'in_progress')]"/>
+                <filter name="open" string="Open" domain="[('state', 'not in', ['closed'])]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_category" string="Category" context="{'group_by': 'category'}"/>
+                    <filter name="group_user" string="Submitted By" context="{'group_by': 'user_id'}"/>
+                    <filter name="group_priority" string="Priority" context="{'group_by': 'priority'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_support_ticket" model="ir.actions.act_window">
+        <field name="name">Support Tickets</field>
+        <field name="res_model">asla.support.ticket</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_open': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No support tickets yet</p>
+            <p>Users can create tickets by messaging AslaBot in Discussion.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_support_root" name="Support" web_icon="asla_bot,static/src/img/support.png" sequence="70" groups="base.group_system"/>
+    <menuitem id="menu_support_tickets" name="Tickets" parent="menu_support_root" action="action_support_ticket" sequence="10"/>
+</odoo>
